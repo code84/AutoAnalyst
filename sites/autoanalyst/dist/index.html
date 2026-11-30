@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="A stock research workspace with interactive price charts, technical indicators and headline sentiment.">
+  <title>AutoAnalyst · Research Desk</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="samples.js" defer></script>
+  <script src="chart.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to research</a>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Research desk">
+      <a href="#overview" class="brand">
+        <img src="favicon.svg" alt="" width="38" height="38">
+        <span>AutoAnalyst<small>Research desk</small></span>
+      </a>
+      <nav class="nav" aria-label="Workspace">
+        <span class="section-label">Workspace</span>
+        <a href="#overview" data-route="overview"><span class="icon" data-icon="grid"></span>Overview</a>
+        <a href="#technicals" data-route="technicals"><span class="icon" data-icon="chart"></span>Technicals</a>
+        <a href="#news" data-route="news"><span class="icon" data-icon="news"></span>News &amp; sentiment</a>
+        <a href="#methodology" data-route="methodology"><span class="icon" data-icon="book"></span>Methodology</a>
+      </nav>
+      <div class="sample-nav">
+        <span class="section-label">Sample scenarios</span>
+        <button type="button" data-sample="RISE"><span class="sample-dot positive"></span><b>RISE</b><small>Positive</small></button>
+        <button type="button" data-sample="FALL"><span class="sample-dot negative"></span><b>FALL</b><small>Negative</small></button>
+        <button type="button" data-sample="FLAT"><span class="sample-dot neutral"></span><b>FLAT</b><small>Neutral</small></button>
+        <button type="button" data-sample="QUIET"><span class="sample-dot unavailable"></span><b>QUIET</b><small>No news</small></button>
+      </div>
+      <div class="sidebar-note"><span class="icon" data-icon="shield"></span><div><b>Research only</b><small>Read-only analysis.<br>No orders are placed.</small></div></div>
+    </aside>
+
+    <main id="content" tabindex="-1">
+      <header class="topbar">
+        <p>Research desk <span aria-hidden="true">/</span> <strong id="breadcrumb">Overview</strong></p>
+        <span class="mode" id="mode"><span></span>Sample data</span>
+      </header>
+
+      <div class="workspace">
+        <section class="intro">
+          <div><h1 id="page-title">Research dashboard</h1><p id="page-description">Explore price momentum and headline sentiment in one place.</p></div>
+          <button type="button" class="button secondary" id="export"><span class="icon" data-icon="download"></span>Export report</button>
+        </section>
+
+        <section class="search-panel" aria-label="Choose research data">
+          <div class="data-control">
+            <div class="switch" role="group" aria-label="Data mode">
+              <button type="button" id="sample-mode" aria-pressed="true">Sample</button>
+              <button type="button" id="live-mode" aria-pressed="false">Live ticker</button>
+            </div>
+            <label class="symbol-control" id="sample-control">
+              <span class="icon" data-icon="search"></span><span class="sr-only">Sample scenario</span>
+              <select id="sample-select">
+                <option value="RISE">RISE · Positive momentum</option>
+                <option value="FALL">FALL · Negative momentum</option>
+                <option value="FLAT">FLAT · Neutral sentiment</option>
+                <option value="QUIET">QUIET · Missing headlines</option>
+              </select>
+              <span class="icon chevron" data-icon="chevron"></span>
+            </label>
+            <label class="symbol-control" id="ticker-control" hidden>
+              <span class="icon" data-icon="search"></span><span class="sr-only">U.S. stock ticker</span>
+              <input id="ticker" type="text" autocomplete="off" maxlength="7" placeholder="Enter a U.S. ticker, e.g. AAPL">
+            </label>
+            <button class="button primary" type="button" id="run"><span class="icon" data-icon="spark"></span><span id="run-label">Run analysis</span></button>
+          </div>
+          <p id="status" role="status">Sample data uses fictional prices and headlines.</p>
+        </section>
+
+        <section id="view-overview" class="view" aria-label="Overview">
+          <div class="ticker-header">
+            <span class="ticker-logo"><span class="icon" data-icon="pulse"></span></span>
+            <div><h2 id="overview-symbol">RISE</h2><p id="overview-name">Positive momentum sample</p></div>
+            <div class="ticker-date"><span>Last daily candle</span><strong id="last-date"></strong></div>
+          </div>
+          <div class="metrics" id="metrics"></div>
+          <div class="dashboard-grid">
+            <section class="panel chart-panel" aria-labelledby="price-title">
+              <div class="panel-head"><div><h2 id="price-title">Price history</h2><p>Daily adjusted close and trading volume</p></div><div class="range" role="group" aria-label="Price history range" data-range="price"></div></div>
+              <div class="chart-legend"><span class="line-dot"></span>Adjusted close <span class="bar-dot"></span>Volume</div>
+              <div class="chart-wrap"><canvas id="price-chart" tabindex="0" aria-label="Daily price and volume. Use left and right arrow keys to inspect prices."></canvas><output id="price-tooltip" class="sr-only"></output></div>
+            </section>
+            <section class="panel signal-panel spotlight" aria-labelledby="signal-title">
+              <div class="panel-head"><div><h2 id="signal-title">Research signal</h2><p>Price momentum and news combined</p></div><span class="icon panel-icon" data-icon="spark"></span></div>
+              <div id="signal"></div>
+              <a class="text-link" href="#methodology">How the signal is calculated</a>
+            </section>
+          </div>
+          <div class="dashboard-grid lower-grid">
+            <section class="panel"><div class="panel-head"><div><h2>Recent headlines</h2><p id="overview-news-status"></p></div><a href="#news" class="text-link">View news</a></div><div id="recent-news"></div></section>
+            <section class="panel"><div class="panel-head"><div><h2>Research pipeline</h2><p>How this report was assembled</p></div></div><ol class="flow" id="pipeline"></ol></section>
+          </div>
+        </section>
+
+        <section id="view-technicals" class="view" aria-label="Technicals" hidden>
+          <div class="metrics" id="technical-metrics"></div>
+          <section class="panel chart-panel technical-panel">
+            <div class="panel-head"><div><h2 id="study-title">Relative Strength Index</h2><p id="study-description">Momentum measured on a scale of 0 to 100.</p></div><div class="range" role="group" aria-label="Indicator range" data-range="study"></div></div>
+            <div class="study-toolbar"><div class="range" role="group" aria-label="Technical indicator"><button type="button" data-study="rsi" aria-pressed="true">RSI</button><button type="button" data-study="macd" aria-pressed="false">MACD</button></div><span id="study-legend">30 and 70 are reference levels.</span></div>
+            <div class="chart-wrap"><canvas id="study-chart" tabindex="0" aria-label="Indicator history. Use left and right arrow keys to inspect values."></canvas><output id="study-tooltip" class="sr-only"></output></div>
+          </section>
+          <section class="panel history-panel"><div class="panel-head"><div><h2>Recent sessions</h2><p>Daily open, high, low, adjusted close, and volume</p></div></div>
+            <div class="table-scroll" tabindex="0"><table><thead><tr><th>Date</th><th>Open</th><th>High</th><th>Low</th><th>Close</th><th>Volume</th></tr></thead><tbody id="history"></tbody></table></div>
+          </section>
+        </section>
+
+        <section id="view-news" class="view" aria-label="News and sentiment" hidden>
+          <section class="panel news-page"><div class="panel-head"><div><h2>Headlines reviewed</h2><p id="news-status"></p></div><span id="news-badge" class="badge"></span></div><div id="all-news"></div></section>
+        </section>
+
+        <section id="view-methodology" class="view" aria-label="Methodology" hidden>
+          <div class="method-grid">
+            <article class="panel method-card"><span class="icon panel-icon" data-icon="chart"></span><h2>Price and momentum</h2><p>Live mode uses completed daily candles from Yahoo Finance via yfinance. RSI compares recent gains and losses across 14 sessions. The MACD histogram measures the distance between the MACD line and its signal line.</p></article>
+            <article class="panel method-card"><span class="icon panel-icon" data-icon="news"></span><h2>News sentiment</h2><p>Live mode reads up to 12 recent Finnhub headlines. FinBERT scores them locally and the report uses the aggregate label. Missing headlines or a failed score produce unavailable sentiment.</p></article>
+            <article class="panel method-card"><span class="icon panel-icon" data-icon="spark"></span><h2>Signal rules</h2><p><b>Bullish</b> requires positive sentiment, a positive histogram, and RSI from 50 up to 70. <b>Bearish</b> requires negative sentiment, a negative histogram, and RSI above 30 and below 50. Other combinations are <b>watch</b>.</p></article>
+            <article class="panel method-card"><span class="icon panel-icon" data-icon="shield"></span><h2>Report verification</h2><p>LangGraph runs the price and news branches in parallel. The live report writer receives the indicator values and aggregate sentiment. The server verifies the returned claims before publishing them.</p></article>
+          </div>
+          <section class="panel sources"><div class="panel-head"><div><h2>Data for this report</h2><p id="report-time"></p></div></div><dl id="source-list"></dl></section>
+        </section>
+
+        <footer>AutoAnalyst <span>•</span> Daily stock research <span>•</span> For research and demonstration</footer>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
